@@ -194,6 +194,9 @@ button { font: inherit; color: inherit; }
 .names { overflow: hidden; }
 .names .clip { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; }
 .names .clip img { position: absolute; left: 0; top: 0; width: 100%; display: block; }
+.regards { overflow: hidden; }
+.regards .clip { position: absolute; left: 0; top: 0; height: 100%; overflow: hidden; }
+.regards .clip img { position: absolute; left: 0; top: 0; height: 100%; display: block; }
 
 /* ---------------------------------------------------------------- HUD */
 .hud-group { position: absolute; inset: 0; opacity: 0; visibility: hidden; }

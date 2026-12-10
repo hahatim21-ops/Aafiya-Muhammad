@@ -257,7 +257,58 @@
     ]
    ],
    "sway": "s5-sway.png"
+  },
+  "s6": {
+   "W": 1080,
+   "H": 1920,
+   "plate": [
+    "s6-plate.webp",
+    "s6-plate-720.webp"
+   ],
+   "regards": {
+    "file": "s6-regards.webp",
+    "box": [
+     130,
+     715,
+     955,
+     1040
+    ]
+   },
+   "lanterns": [
+    {
+     "file": "s6-lantern-a.webp",
+     "box": [
+      49,
+      59,
+      172,
+      477
+     ],
+     "pivot": [
+      108,
+      72
+     ]
+    },
+    {
+     "file": "s6-lantern-b.webp",
+     "box": [
+      148,
+      67,
+      247,
+      304
+     ],
+     "pivot": [
+      197,
+      80
+     ]
+    }
+   ],
+   "sway": "s6-sway.png"
   }
+ },
+ "logo": {
+  "file": "am-logo.webp",
+  "W": 640,
+  "H": 455
  },
  "themeColor": "#cfc1d7"
 }

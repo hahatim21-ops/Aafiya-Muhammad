@@ -572,6 +572,98 @@ meta["scenes"]["s5"] = {
     "sway": save_mask(m5, "s5-sway"),
 }
 
+# =========================================================================== SCENE 6
+print("scene 6 …")
+s6 = load("06-regards.jpg")
+H6, W6 = s6.shape[:2]
+_h6 = cv2.cvtColor(s6, cv2.COLOR_RGB2HSV_FULL).astype(np.float32)
+_hh6, _ss6, _vv6 = _h6[..., 0] * 360 / 255, _h6[..., 1] / 255, _h6[..., 2] / 255
+_gold6 = ((_hh6 > 14) & (_hh6 < 48) & (_ss6 > 0.45) & (_vv6 > 0.3) & (_vv6 < 0.92)).astype(np.uint8) * 255
+# name, rembg crop, pivot (where the chain meets the flowers), chain column (x0, x1, y0, y1)
+LANT6 = [
+    ("s6-lantern-a", (30, 40, 185, 490), (108, 72), (100, 120, 64, 206)),
+    ("s6-lantern-b", (140, 55, 255, 335), (197, 80), (189, 206, 72, 116)),
+]
+lan6 = {}
+for name, (x0_, y0_, x1_, y1_), piv, (cx0, cx1, cy0, cy1) in LANT6:
+    def _do6(x0_=x0_, y0_=y0_, x1_=x1_, y1_=y1_):
+        a = rembg_alpha(s6[y0_:y1_, x0_:x1_])
+        full = np.zeros(s6.shape[:2], np.uint8); full[y0_:y1_, x0_:x1_] = a
+        return full
+    soft = cached(name + "-alpha", _do6).copy()
+    soft[:cy0] = 0
+    # chain: only a thin column, from rembg + a strict gold threshold
+    col = np.zeros_like(soft); col[cy0:cy1, cx0:cx1] = 1
+    soft[cy0:cy1] = soft[cy0:cy1] * col[cy0:cy1]
+    soft[cy0:cy1, cx0:cx1] = np.maximum(soft[cy0:cy1, cx0:cx1], _gold6[cy0:cy1, cx0:cx1])
+    # body: the glass is see-through in rembg's matte; fill everything the gold frame encloses
+    hard = ((soft > 70) * 255).astype(np.uint8)
+    hard = cv2.morphologyEx(hard, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    inv = 255 - hard
+    n_, lab_, st_, _ = cv2.connectedComponentsWithStats(inv)
+    for i in range(1, n_):
+        if st_[i, 4] < 6000:
+            hard[lab_ == i] = 255
+    n_, lab_, st_, _ = cv2.connectedComponentsWithStats(hard)
+    hard = np.isin(lab_, [i for i in range(1, n_) if st_[i, 4] >= 40]).astype(np.uint8) * 255
+    lan6[name] = (np.maximum(feather(hard, 1.0), (soft > 20) * soft), piv)
+
+pm6 = np.zeros((H6, W6), np.uint8)
+for k in lan6:
+    pm6 = np.maximum(pm6, hull_mask(lan6[k][0], 12))
+# "Regards, PATKA'S & GANI'S": removed from the plate, revealed as an overlay
+REGARDS = (130, 715, 955, 1040)
+x0, y0, x1, y1 = REGARDS
+reg6 = s6[y0:y1, x0:x1].astype(np.float32)
+lum6 = reg6.mean(2)
+bgl6 = cv2.GaussianBlur(cv2.medianBlur(lum6.astype(np.uint8), 31).astype(np.float32), (0, 0), 8)
+txt6 = ((bgl6 - lum6) > 12).astype(np.uint8) * 255
+txt6 = cv2.dilate(txt6, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+tm6 = np.zeros((H6, W6), np.uint8); tm6[y0:y1, x0:x1] = txt6
+plate6 = cached("plate6", lambda: lama(lama_scaled(s6, pm6, 0.6), tm6, dilate=6, pad=80))
+regards_crop = s6[y0:y1, x0:x1]
+m6 = sway_mask(
+    s6,
+    zones=[(0, 0, 780, 340, 1.0), (0, 500, 150, 760, 0.9), (0, 1420, 280, H6, 0.9), (660, 1150, W6, H6, 0.9)],
+    soft_zones=[(0, 150, 260, 720, 0.35), (0, 1760, W6, H6, 0.4)],
+    blacks=[(120, 705, 965, 1050), (200, 1575, 590, 1645)],
+)
+meta["scenes"]["s6"] = {
+    "W": W6, "H": H6,
+    "plate": save_webp(plate6, "s6-plate"),
+    "regards": {"file": save_webp(regards_crop, "s6-regards", widths=(None,))[0], "box": REGARDS},
+    "lanterns": [],
+    "sway": save_mask(m6, "s6-sway"),
+}
+for k, (a, piv) in lan6.items():
+    bx = bbox(a, 3)
+    cut = rgba(s6, a, bx)
+    preview(cut, k)
+    meta["scenes"]["s6"]["lanterns"].append({"file": save_webp(cut, k, widths=(None,))[0], "box": bx, "pivot": piv})
+
+# =========================================================================== A&M logo (intro)
+# white-on-black calligraphy -> alpha from luminance, tinted with the invite's rose pink
+print("logo …")
+lg = np.array(Image.open(ASSETS / "am-logo.jpg").convert("L")).astype(np.float32)
+la = np.clip((lg - 75) / (195 - 75), 0, 1)
+la[cv2.GaussianBlur(la, (0, 0), 3) < 0.02] = 0  # paper-texture specks
+M_ = 40; la[:M_] = 0; la[-M_:] = 0; la[:, :M_] = 0; la[:, -M_:] = 0  # the scan has a light border
+ys, xs = np.nonzero(la > 0.05)
+pad = 12
+lx0, ly0, lx1, ly1 = xs.min() - pad, ys.min() - pad, xs.max() + pad, ys.max() + pad
+la = la[ly0:ly1, lx0:lx1]
+hL, wL = la.shape
+gy, gx = np.mgrid[0:hL, 0:wL].astype(np.float32)
+t = np.clip((gx / wL) * 0.5 + (gy / hL) * 0.5, 0, 1)[..., None]
+c0, c1 = np.array([214, 150, 152], np.float32), np.array([160, 88, 98], np.float32)  # light rose -> deep rose
+col = c0 * (1 - t) + c1 * t
+logo = np.dstack([col, la * 255]).round().astype(np.uint8)
+lim = Image.fromarray(logo, "RGBA")
+s_ = 640 / lim.width
+lim = lim.resize((640, round(lim.height * s_)), Image.LANCZOS)
+lim.save(OUT / "am-logo.webp", "WEBP", quality=90, method=6, alpha_quality=100)
+meta["logo"] = {"file": "am-logo.webp", "W": lim.width, "H": lim.height}
+
 # =========================================================================== OG image + theme colour
 og = Image.fromarray(s1).crop((0, 180, 1080, 1180 - 433)).resize((1200, 630), Image.LANCZOS) if False else None
 ogi = Image.fromarray(s1).crop((0, 200, 1080, 767)).resize((1200, 630), Image.LANCZOS)

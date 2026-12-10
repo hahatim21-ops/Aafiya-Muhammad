@@ -1,5 +1,10 @@
-// A&M monogram in the gold/rose script style of the artwork (SVG).
-export const monogramSVG = (id = 'mg') => `
+// A&M monogram: the couple's calligraphic logo (tinted rose, transparent) inside the gold ring.
+// The logo is a diagonal flourish, so its box can be wider than the ring's inner circle
+// without the strokes touching it; it sits a touch above centre to clear the sprig.
+export const monogramSVG = (id = 'mg', href = '', aspect = 1.4) => {
+  const w = 134, h = w / aspect;
+  const logo = href ? `  <image class="mg-logo" href="${href}" x="${(100 - w / 2).toFixed(2)}" y="${(96 - h / 2).toFixed(2)}" width="${w}" height="${h.toFixed(2)}" preserveAspectRatio="xMidYMid meet"/>` : '';
+  return `
 <svg class="monogram" viewBox="0 0 200 200" role="img" aria-label="A and M monogram">
   <defs>
     <linearGradient id="${id}-gold" x1="0" y1="0" x2="1" y2="1">
@@ -23,24 +28,6 @@ export const monogramSVG = (id = 'mg') => `
     <circle cx="94" cy="178" r="2.2" fill="#f2c6cb"/>
     <circle cx="106" cy="178" r="2.2" fill="#f2c6cb"/>
   </g>
-  <g class="mg-letters">
-  <text x="70" y="118" text-anchor="middle" font-family="'Great Vibes', cursive" font-size="68" fill="url(#${id}-rose)">A</text>
-  <text x="101" y="116" text-anchor="middle" font-family="'Great Vibes', cursive" font-size="34" fill="url(#${id}-gold)">&amp;</text>
-  <text x="134" y="122" text-anchor="middle" font-family="'Great Vibes', cursive" font-size="68" fill="url(#${id}-rose)">M</text>
-  </g>
+${logo}
 </svg>`;
-
-// Great Vibes has long swashes, so the nominal x positions are not the visual
-// centre. Once the font is in, measure the real ink box and move/scale the
-// letters so they sit centred inside the inner ring (and never touch it).
-export async function centerMonogram(svg) {
-  const g = svg.querySelector('.mg-letters');
-  if (!g) return;
-  try { await document.fonts.load('68px "Great Vibes"'); await document.fonts.ready; } catch {}
-  g.removeAttribute('transform');
-  const b = g.getBBox();
-  if (!b.width) return;
-  const k = Math.min(1, 116 / b.width, 84 / b.height); // fits well inside r=80
-  const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
-  g.setAttribute('transform', `translate(100 96) scale(${k.toFixed(4)}) translate(${(-cx).toFixed(2)} ${(-cy).toFixed(2)})`);
-}
+};

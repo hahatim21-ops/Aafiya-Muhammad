@@ -13,7 +13,7 @@ import { SwayLayer, makeBreeze } from './sway.js';
 import { Petals } from './petals.js';
 import { Scratch } from './scratch.js';
 import { Music } from './audio.js';
-import { monogramSVG, centerMonogram } from './monogram.js';
+import { monogramSVG } from './monogram.js';
 
 gsap.registerPlugin(MotionPathPlugin);
 gsap.defaults({ overwrite: 'auto' });
@@ -50,6 +50,7 @@ const ALT = {
   s3: 'A blossoming tree in a garden at sunset, hung with lanterns, fairy lights and little photo frames, with tables set for the celebration.',
   s4: 'In sha Allah. 20th December 2026, 9:00 PM onwards. Mini Turf Club, Mahalaxmi Racecourse.',
   s5: 'Awaiting to welcome you: Salma & Salman Patka, Fatima & Aftab Sareewala, Abdullah Patka, Ayrah Patel, Juveria & Ribaal Punjabi, Mohammed Birya, Zulekha Patka, Anabia Patka. Muhammad Jarar, Rehnuma, Muhammad, Qasim.',
+  s6: "Regards, Patka's & Gani's.",
 };
 const cardBox = M.s2.card.cardBox; // the card itself (no shadow pad)
 const SAFE = {
@@ -58,8 +59,9 @@ const SAFE = {
   s3: { x: 20, y: 60, w: 752, h: 940 },
   s4: { x: 200, y: 520, w: 680, h: 720 },
   s5: { x: 150, y: 540, w: 790, h: 880 },
+  s6: { x: 130, y: 700, w: 825, h: 360 },
 };
-const ORDER = ['s1', 's2', 's3', 's4', 's5'];
+const ORDER = ['s1', 's2', 's3', 's4', 's5', 's6'];
 
 const scenes = {};
 for (const id of ORDER) {
@@ -210,7 +212,7 @@ function applyCar(t = performance.now() / 1000) {
   const q = MotionPathPlugin.getPositionOnPath(roadPath, car.p, true);
   const sc = clamp((q.y - HORIZON) / (A.y - HORIZON), 0.05, 1.4);
   const fade = clamp((q.y - 1292) / (1345 - 1292), 0, 1);
-  const bob = reduced ? 0 : Math.sin(t * 13) * 1.3 * sc;
+  const bob = reduced ? 0 : Math.sin(t * 10) * 1.2 * sc;
   const lean = clamp((q.angle + 90) * 0.18, -4, 4);
   carEl.style.transform = `translate3d(${q.x.toFixed(2)}px, ${(q.y + bob).toFixed(2)}px, 0) rotate(${lean.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
   const op = fade.toFixed(3);
@@ -220,7 +222,7 @@ function applyCar(t = performance.now() / 1000) {
 }
 applyCar();
 {
-  const T = 8.2, PAUSE = 1.4;
+  const T = 11.5, PAUSE = 1.4; // drive time up the road (s)
   const loop = gsap.timeline({ repeat: -1, paused: true });
   loop.set(car, { p: 0 }).to(car, { p: 1, duration: T, ease: 'power1.out' }).to({}, { duration: PAUSE });
   const first = gsap.timeline({ paused: true, onComplete: () => S1.active && loop.play(0) });
@@ -495,17 +497,47 @@ M.s5.lanternGlows.forEach(([x0, y0, x1, y1]) => {
   const f = flicker(g);
   if (f) S5.ambient.push(f);
 });
-const replayBtn = el(`<button class="replay" type="button" aria-label="Replay the invitation from the start">↺ Replay</button>`);
-replayBtn.addEventListener('click', () => replay());
-S5.hud.appendChild(replayBtn);
-gsap.set(replayBtn, { autoAlpha: 0 });
+S5.hint = scrollHint(S5);
+let namesShown = false;
 S5.onEnter = () => {
+  if (namesShown) return; // coming back up from the last page: names stay
+  namesShown = true;
   hideNames();
-  gsap.set(replayBtn, { autoAlpha: 0 });
   const d = reduced ? 0.01 : 1.8;
   gsap.timeline({ delay: 0.15 })
     .to(namesClip, { y: 0, duration: d, ease: 'sine.inOut' }, 0)
-    .to(namesImg, { y: 0, duration: d, ease: 'sine.inOut' }, 0)
+    .to(namesImg, { y: 0, duration: d, ease: 'sine.inOut' }, 0);
+};
+
+// ============================================================ SCENE 6 (regards)
+const S6 = scenes.s6;
+M.s6.lanterns.forEach((L, i) => lanternCut(S6, L, 3, 3.4, 0.4 + i * 1.7));
+const RB = M.s6.regards.box;
+const rW = RB[2] - RB[0], rH = RB[3] - RB[1], RF = 160;
+// written in from left to right behind a soft-edged wipe
+const regardsEl = el(`<div class="regards abs" aria-hidden="true"><div class="clip"><img alt="" src="${img(M.s6.regards.file)}"></div></div>`);
+place(regardsEl, [RB[0], RB[1], RB[2] + RF, RB[3]]);
+const regClip = $('.clip', regardsEl), regImg = $('img', regardsEl);
+regClip.style.width = rW + RF + 'px';
+regImg.style.width = rW + 'px';
+regClip.style.webkitMaskImage = regClip.style.maskImage = `linear-gradient(to right, #000 0, #000 ${rW}px, transparent ${rW + RF}px)`;
+S6.stage.appendChild(regardsEl);
+const hideRegards = () => { gsap.set(regClip, { x: -(rW + RF) }); gsap.set(regImg, { x: rW + RF }); };
+hideRegards();
+const replayBtn = el(`<button class="replay" type="button" aria-label="Replay the invitation from the start">↺ Replay</button>`);
+replayBtn.addEventListener('click', () => replay());
+S6.hud.appendChild(replayBtn);
+gsap.set(replayBtn, { autoAlpha: 0 });
+let regardsShown = false;
+S6.onEnter = () => {
+  if (regardsShown) return;
+  regardsShown = true;
+  hideRegards();
+  gsap.set(replayBtn, { autoAlpha: 0 });
+  const d = reduced ? 0.01 : 2.2;
+  gsap.timeline({ delay: 0.1 })
+    .to(regClip, { x: 0, duration: d, ease: 'sine.inOut' }, 0)
+    .to(regImg, { x: 0, duration: d, ease: 'sine.inOut' }, 0)
     .to(replayBtn, { autoAlpha: 1, duration: 0.6, ease: 'power1.out' }, d * 0.8);
 };
 
@@ -517,6 +549,7 @@ const SPAWN = {
   s3: [[100, 300, 820, 700], [0, 0, 600, 220]],
   s4: [[0, 0, 820, 330], [880, 600, 1080, 1000]],
   s5: [[0, 0, 1080, 320]],
+  s6: [[0, 0, 780, 300], [700, 1150, 1080, 1450]],
 };
 function setSpawn(id) {
   const f = scenes[id]?.fit;
@@ -687,14 +720,16 @@ function tFrame(i) {
   return tl;
 }
 
-// s4 -> s5: continuous vertical slide, drape flows into drape
-function tFamily() {
-  if (reduced) return crossfade('s4', 's5');
+// s4 -> s5 -> s6: one continuous vertical scroll; the pages sit edge to edge and move in
+// lockstep, so drape flows into drape like a single long sheet
+function slide(from, to) {
+  if (reduced) return crossfade(from, to);
+  const A = scenes[from].el, B = scenes[to].el;
   const tl = gsap.timeline({ paused: true });
-  tl.set(S5.el, { autoAlpha: 1, zIndex: 3 }, 0)
-    .fromTo(S5.el, { yPercent: 100 }, { yPercent: 0, duration: 1.2, ease: 'power2.inOut', immediateRender: true }, 0)
-    .fromTo(S4.el, { yPercent: 0 }, { yPercent: -100, duration: 1.2, ease: 'power2.inOut', immediateRender: true }, 0)
-    .set(S4.el, { autoAlpha: 0, yPercent: 0 }, 1.2);
+  tl.set(B, { autoAlpha: 1, zIndex: 3 }, 0)
+    .fromTo(B, { yPercent: 100 }, { yPercent: 0, duration: 1.2, ease: 'power2.inOut', immediateRender: true }, 0)
+    .fromTo(A, { yPercent: 0 }, { yPercent: -100, duration: 1.2, ease: 'power2.inOut', immediateRender: true }, 0)
+    .set(A, { autoAlpha: 0, yPercent: 0 }, 1.2);
   return tl;
 }
 
@@ -702,7 +737,8 @@ const FORWARD = {
   s1: () => ({ tl: tPostcard(), to: 's2' }),
   s2: () => ({ tl: tTree(), to: 's3' }),
   s3: (o) => ({ tl: tFrame(o.frame ?? defaultFrame()), to: 's4' }),
-  s4: () => ({ tl: tFamily(), to: 's5' }),
+  s4: () => ({ tl: slide('s4', 's5'), to: 's5' }),
+  s5: () => ({ tl: slide('s5', 's6'), to: 's6' }),
 };
 function defaultFrame() {
   // the frame closest to the middle of the screen
@@ -731,7 +767,7 @@ function go(dir, opts = {}) {
     moving([from, to], true);
     activate(to);
     setSpawn(to);
-    if (from === 's4') petals.impulse(-160);
+    if (from === 's4' || from === 's5') petals.impulse(-160);
     if (from === 's1') gsap.set(cardEl, { autoAlpha: 1 });
     tl.eventCallback('onComplete', () => {
       moving([from, to], false);
@@ -753,7 +789,7 @@ function go(dir, opts = {}) {
   moving([top.from, top.to], true);
   activate(top.from);
   setSpawn(top.from);
-  if (top.from === 's4') petals.impulse(160);
+  if (top.from === 's4' || top.from === 's5') petals.impulse(160);
   if (top.from === 's1') { gsap.set(pcLayer, { autoAlpha: 1 }); }
   top.tl.eventCallback('onReverseComplete', () => {
     state.stack.pop();
@@ -800,6 +836,9 @@ function replay() {
       clearTimeout(pinTimer);
       gsap.set(pin, { autoAlpha: 0 });
       hideNames();
+      namesShown = false;
+      hideRegards();
+      regardsShown = false;
       gsap.set(replayBtn, { autoAlpha: 0 });
       car.p = pPainted;
       S1.carLoop.pause(0);
@@ -816,7 +855,7 @@ function replay() {
 
 const live = el('<div class="sr-only" aria-live="polite"></div>');
 document.body.appendChild(live);
-const NAMES = { s1: 'The road to the palace', s2: 'The invitation card', s3: 'The garden tree', s4: 'Date and venue', s5: 'Awaiting to welcome you' };
+const NAMES = { s1: 'The road to the palace', s2: 'The invitation card', s3: 'The garden tree', s4: 'Date and venue', s5: 'Awaiting to welcome you', s6: 'Regards' };
 function announce(id) { live.textContent = NAMES[id] || ''; }
 
 // ============================================================ input
@@ -886,8 +925,7 @@ gsap.ticker.add((time, deltaMs) => {
 });
 
 // ============================================================ boot / preload
-$('#introMono').innerHTML = monogramSVG('intro');
-centerMonogram($('#introMono svg'));
+$('#introMono').innerHTML = monogramSVG('intro', img(meta.logo.file), meta.logo.W / meta.logo.H);
 
 function loadImg(src) {
   return new Promise((ok, fail) => {
@@ -908,7 +946,7 @@ async function boot() {
   const track = (p) => { total++; return p.then((r) => { tick(); return r; }); };
 
   const baseFile = {
-    s1: M.s1.plate, s2: M.s2.plate, s3: M.s3.image, s4: M.s4.plate, s5: M.s5.plate,
+    s1: M.s1.plate, s2: M.s2.plate, s3: M.s3.image, s4: M.s4.plate, s5: M.s5.plate, s6: M.s6.plate,
   };
   const fill720 = (files) => img(files[files.length - 1]);
   const jobs = {};
@@ -924,13 +962,13 @@ async function boot() {
   const musicJob = track(music.preload().catch((e) => console.warn(e.message)));
   await Promise.all([...hero, fontReady]);
   const rest = [];
-  for (const id of ['s2', 's3', 's4', 's5']) {
+  for (const id of ['s2', 's3', 's4', 's5', 's6']) {
     const sc = scenes[id];
     rest.push(track(loadImg(img(pick(baseFile[id], sc.W, sc.fit.s)))).then((i) => (jobs[id] = i)));
     rest.push(track(loadImg(img(M[id].sway))).then((i) => (jobs[id + 'mask'] = i)));
   }
   rest.push(track(loadImg(img(pick([M.s2.card.file, M.s2.card.file720].filter(Boolean), S2.W, S2.fit.s)))).then((i) => (jobs.card = i)));
-  [M.s2.seal.file, M.s2.cardMask, M.s5.names.file, ...M.s4.lanterns.map((L) => L.file)].forEach((f) => rest.push(track(loadImg(img(f)))));
+  [M.s2.seal.file, M.s2.cardMask, M.s5.names.file, M.s6.regards.file, ...M.s4.lanterns.map((L) => L.file), ...M.s6.lanterns.map((L) => L.file)].forEach((f) => rest.push(track(loadImg(img(f)))));
   await Promise.all([...rest, musicJob]);
 
   // wire images

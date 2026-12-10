@@ -5,7 +5,8 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 600, height: 600 } });
 await page.goto(url);
 await page.waitForFunction(() => document.fonts.status === 'loaded');
-await page.waitForFunction(() => document.querySelector('#introMono .mg-letters')?.hasAttribute('transform'));
+await page.waitForFunction(() => { const i = document.querySelector('#introMono .mg-logo'); return i && i.getBBox().width > 0; });
+await page.waitForTimeout(500);
 await page.evaluate(async () => {
   await document.fonts.load('68px "Great Vibes"');
   const svg = document.querySelector('#introMono svg').cloneNode(true);
