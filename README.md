@@ -55,9 +55,10 @@ build `npm run build`, output `dist`).
 
 **GitHub Pages or any sub-folder**: works as-is, because `base: './'` makes all asset paths relative.
 
-**Link previews (WhatsApp, iMessage)**: `og:image` in `index.html` is relative (`og.jpg`).
-Some crawlers need an absolute URL, so once you know the final domain, change it to
-`https://your-domain/og.jpg` (and add `<meta property="og:url" …>`).
+**Live site**: https://aafiya-muhammad.vercel.app. The Vercel project is connected to the GitHub repo, so every push to `main` redeploys automatically.
+
+**Link previews (WhatsApp, iMessage)**: `og:image` and `og:url` in `index.html` point at the live address.
+If you move to a custom domain, update those two tags.
 
 ## Replacing a painting (advanced)
 
