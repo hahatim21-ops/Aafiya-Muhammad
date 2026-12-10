@@ -13,3 +13,6 @@ verify/
 /4.JPEG
 /5.JPEG
 /ReelAudio-1643.mp3
+
+.vercel
+.env*
