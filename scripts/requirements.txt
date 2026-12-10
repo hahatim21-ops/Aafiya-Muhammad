@@ -1,0 +1,8 @@
+# Asset preprocessing only (the website itself needs no Python).
+# Install torch CPU first:  pip install torch --index-url https://download.pytorch.org/whl/cpu
+numpy==1.26.4
+Pillow==9.5.0
+opencv-python-headless==4.11.0.86
+onnxruntime==1.32.0
+rembg==2.0.69
+simple-lama-inpainting==0.1.2

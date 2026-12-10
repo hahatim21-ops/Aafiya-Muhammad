@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.venv/
+.work/
+verify/
+.claude/
+.claude_launch_tmp
+.vercel/
+# originals as delivered (the same files live in assets/ under their final names)
+/1.JPEG
+/2.JPEG
+/3.PNG
+/4.JPEG
+/5.JPEG
+/ReelAudio-1643.mp3
