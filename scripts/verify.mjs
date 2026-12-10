@@ -55,6 +55,7 @@ async function sceneTour(browser, vp) {
     ['04-s2-to-s3-mid', '05-s3', 1200],
     ['06-s3-to-s4-mid', '07-s4', 1200],
     ['08-s4-to-s5-mid', '09-s5', 2600],
+    ['10-s5-to-s6-mid', '11-s6', 3000],
   ];
   for (const [mid, at, settle] of steps) {
     await page.evaluate(() => window.__invite.next({ pauseAt: 0.5 }));
@@ -89,7 +90,7 @@ async function sceneTour(browser, vp) {
   });
   check(`[${vp.name}] frame hit areas: ${g.n} frames, none overlapping`, g.overlap === 0, `${g.overlap} overlaps`);
   // frames are measured from scene 4's perspective here (s3 hidden, camera reset) so use fit-based sizes
-  check(`[${vp.name}] only the current scene is visible at rest`, g.visible.length === 1 && g.visible[0] === 's5', g.visible.join(','));
+  check(`[${vp.name}] only the current scene is visible at rest`, g.visible.length === 1 && g.visible[0] === 's6', g.visible.join(','));
   for (const [id, f] of Object.entries(g.fits)) {
     const covers = f.ox <= 0.5 && f.oy <= 0.5 && f.ox + 0 <= 0.5;
     if (!f.contain) check(`[${vp.name}] ${id} covers the viewport (cover fit)`, covers, `s=${f.s.toFixed(3)} ox=${f.ox.toFixed(1)} oy=${f.oy.toFixed(1)}`);
@@ -174,7 +175,18 @@ async function flow(browser) {
   check('flow: swipe down goes back to scene 4', (await state(page)).cur === 's4');
   await swipe(-260);
   await idle(page);
-  await page.waitForTimeout(2400);
+  await page.waitForTimeout(400);
+  await swipe(-260);
+  await idle(page);
+  check('flow: swipe up → scene 6 (regards)', (await state(page)).cur === 's6');
+  await page.waitForTimeout(2800);
+  await shoot(page, dir, 's6-final');
+  await swipe(260);
+  await idle(page);
+  check('flow: swipe down goes back to scene 5', (await state(page)).cur === 's5');
+  await swipe(-260);
+  await idle(page);
+  await page.waitForTimeout(2800);
   const rp = (await page.evaluate(() => window.__invite.targets())).replay;
   await page.touchscreen.tap(rp.cx, rp.cy);
   await page.waitForTimeout(2200);

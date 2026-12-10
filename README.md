@@ -1,8 +1,10 @@
 # Aafiya & Muhammad — animated wedding invitation
 
 A mobile-first, single-page animated invitation (Vite + vanilla JS + GSAP 3).
-Five painted scenes are cut into layers, so the car drives, the postcard floats,
+It opens on the couple's A&M logo (`assets/am-logo.jpg`, tinted rose by the preprocessing script).
+Six painted scenes are cut into layers, so the car drives, the postcard floats,
 lanterns swing, foliage sways, and the date is revealed with a gold-foil scratch card.
+The last three pages (date, family, regards) scroll as one continuous sheet, with soft seams between them.
 On desktop it shows as a centered 9:16 card over a blurred backdrop.
 
 ## Run it
@@ -62,7 +64,7 @@ If you move to a custom domain, update those two tags.
 
 ## Replacing a painting (advanced)
 
-The originals live in `assets/` (`01-envelope-road.jpg` … `05-family-welcome.jpg`).
+The originals live in `assets/` (`01-envelope-road.jpg` … `06-regards.jpg`, plus `am-logo.jpg`).
 `scripts/preprocess.py` cuts out the moving parts with rembg, paints clean backgrounds behind them with LaMa,
 builds the sway masks, and writes `public/img/*.webp` plus `src/generated/meta.json` (every coordinate the page uses).
 Several coordinates in that script were measured by hand for these exact paintings (the postcard corners,

@@ -722,14 +722,22 @@ function tFrame(i) {
 
 // s4 -> s5 -> s6: one continuous vertical scroll; the pages sit edge to edge and move in
 // lockstep, so drape flows into drape like a single long sheet
+// The pages overlap by SEAM and the incoming page's top edge is feathered over the outgoing
+// page's bottom, so there is no hard line where one painting ends and the next begins.
+const SEAM = 16; // % of the page height
+const SEAM_MASK = 'linear-gradient(to bottom, transparent 0, #000 var(--seam))';
 function slide(from, to) {
   if (reduced) return crossfade(from, to);
   const A = scenes[from].el, B = scenes[to].el;
+  const D = 1.3;
   const tl = gsap.timeline({ paused: true });
-  tl.set(B, { autoAlpha: 1, zIndex: 3 }, 0)
-    .fromTo(B, { yPercent: 100 }, { yPercent: 0, duration: 1.2, ease: 'power2.inOut', immediateRender: true }, 0)
-    .fromTo(A, { yPercent: 0 }, { yPercent: -100, duration: 1.2, ease: 'power2.inOut', immediateRender: true }, 0)
-    .set(A, { autoAlpha: 0, yPercent: 0 }, 1.2);
+  tl.set(B, { autoAlpha: 1, zIndex: 3, '--seam': SEAM + '%', maskImage: SEAM_MASK, webkitMaskImage: SEAM_MASK }, 0)
+    .fromTo(B, { yPercent: 100 - SEAM }, { yPercent: 0, duration: D, ease: 'power2.inOut', immediateRender: true }, 0)
+    .fromTo(A, { yPercent: 0 }, { yPercent: -(100 - SEAM), duration: D, ease: 'power2.inOut', immediateRender: true }, 0)
+    // once the old page has scrolled away, the feather closes so the new page is whole
+    .fromTo(B, { '--seam': SEAM + '%' }, { '--seam': '0%', duration: 0.45, ease: 'power1.inOut', immediateRender: false }, D - 0.45)
+    .set(B, { maskImage: 'none', webkitMaskImage: 'none' }, D)
+    .set(A, { autoAlpha: 0, yPercent: 0 }, D);
   return tl;
 }
 
