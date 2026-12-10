@@ -30,7 +30,7 @@ const state = (page) => page.evaluate(() => window.__invite.state);
 
 const DEBUG_CSS = `
   .frame-hit { outline: 1px solid rgba(255,0,0,.9) !important; }
-  .venue-hit { outline: 2px solid rgba(0,140,255,.9) !important; }
+  .loc-btn::before { outline: 2px solid rgba(0,140,255,.9) !important; }
   .scratch { outline: 2px dashed rgba(0,200,0,.9) !important; }
   .pc-outline { opacity: 1 !important; } .pc-outline polygon { stroke: red !important; stroke-width: 3 !important; filter: none !important; }`;
 
@@ -152,7 +152,11 @@ async function flow(browser) {
   check('flow: scratching the date reveals it and does not change scene', foil === 'hidden' && s.cur === 's4', `foil=${foil} scene=${s.cur}`);
   await shoot(page, dir, 's4-after-scratch');
   await page.waitForTimeout(800);
-  const v = (await page.evaluate(() => window.__invite.targets())).venue;
+  const tg = await page.evaluate(() => window.__invite.targets());
+  const v = tg.venue;
+  const [stray] = await Promise.all([ctx.waitForEvent('page', { timeout: 2500 }).catch(() => null), page.touchscreen.tap(tg.venueText.cx, tg.venueText.cy)]);
+  check('flow: tapping the venue name itself does not open maps', !stray && (await state(page)).cur === 's4', stray ? stray.url() : '');
+  if (stray) await stray.close();
   const tapVenue = () => Promise.all([ctx.waitForEvent('page', { timeout: 8000 }).catch(() => null), page.touchscreen.tap(v.cx, v.cy)]);
   let [popup] = await tapVenue();
   if (!popup) [popup] = await tapVenue(); // a slow/throttled run can miss the first one

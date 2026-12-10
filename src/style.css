@@ -185,8 +185,10 @@ button { font: inherit; color: inherit; }
 /* scene 4 */
 .scratch { touch-action: none; cursor: grab; border-radius: 4%; }
 .scratch:active { cursor: grabbing; }
-.venue-hit { display: block; pointer-events: auto; border-radius: 10px; outline: none; -webkit-tap-highlight-color: transparent; }
-.venue-hit:focus-visible { box-shadow: 0 0 0 3px rgba(255, 246, 220, 0.95), 0 0 16px rgba(214, 160, 90, 0.9); }
+.loc-btn { position: relative; display: inline-block; pointer-events: auto; cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; outline: none; }
+.loc-btn::before { content: ''; position: absolute; inset: -13px -8px; } /* >= 44 px tap target */
+.loc-btn:active { background: rgba(255, 240, 222, 0.95); }
+.loc-btn:focus-visible { box-shadow: 0 0 0 1px rgba(199, 154, 82, 0.45), 0 0 0 3px rgba(255, 246, 220, 0.95), 0 0 14px rgba(214, 160, 90, 0.9); }
 
 /* scene 5 */
 .names { overflow: hidden; }

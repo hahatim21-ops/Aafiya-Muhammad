@@ -438,11 +438,11 @@ const handAnim = reduced ? null : gsap.timeline({ repeat: -1, repeatDelay: 0.6, 
 if (handAnim) S4.ambient.push(handAnim);
 
 const V = M.s4.venue;
-const venueHit = el(`<a class="venue-hit abs" href="${CONFIG.mapsUrl}" target="_blank" rel="noopener noreferrer" aria-label="Venue: Mini Turf Club, Mahalaxmi Racecourse. Open in Google Maps (new tab)"></a>`);
-S4.stage.appendChild(venueHit);
 const pin = el(`<div class="pin-wrap">
   <svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 29s9-9.2 9-16.2A9 9 0 0 0 3 12.8C3 19.8 12 29 12 29z" fill="#c98b86" stroke="#fff7ea" stroke-width="1.4"/><circle cx="12" cy="12.5" r="3.4" fill="#fff7ea"/></svg>
-  <span class="micro">Tap for location</span></div>`);
+  <a class="micro loc-btn" href="${CONFIG.mapsUrl}" target="_blank" rel="noopener noreferrer" aria-label="Tap for location: Mini Turf Club, Mahalaxmi Racecourse. Opens Google Maps in a new tab">Tap for location</a></div>`);
+// only the "Tap for location" pill opens the map; the venue name itself is not a link
+const locBtn = $('.loc-btn', pin);
 const pinItem = hudAt(S4, pin, (V[0] + V[2]) / 2, V[3], { center: false, dy: 6 });
 gsap.set(pin, { autoAlpha: 0 });
 const pinBob = reduced ? null : gsap.to($('svg', pin), { y: -4, duration: 0.8, ease: 'sine.inOut', yoyo: true, repeat: -1, paused: true });
@@ -470,12 +470,9 @@ S4.onLayout = () => {
   const s = S4.fit.s;
   const r = $('.scratch', S4.stage).getBoundingClientRect ? null : null;
   scratch.resize((scratchBox[2] - scratchBox[0]) * s, (scratchBox[3] - scratchBox[1]) * s, devicePixelRatio || 1);
-  // venue hotspot at least 44 css px tall, never reaching up into the time line / date
-  const minH = 44 / s;
-  const h = Math.max(V[3] - V[1] + 10, minH);
-  const cy = (V[1] + V[3]) / 2;
-  const top = Math.max(cy - h / 2, M.s4.time[3] + 4);
-  place(venueHit, [V[0] - 8, top, V[2] + 8, top + h]);
+  // pin + "Tap for location" sit just under the venue name
+  const h = Math.max(V[3] - V[1] + 10, 44 / s);
+  const top = Math.max((V[1] + V[3]) / 2 - h / 2, M.s4.time[3] + 4);
   pinItem.sy = top + h;
 };
 
@@ -1010,6 +1007,6 @@ window.__invite = {
   targets: () => {
     const r = (n) => { const b = n.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, cx: b.x + b.width / 2, cy: b.y + b.height / 2 }; };
     const pc = toVP(S1.fit, qc.x + (S1.pc?.dx || 0), qc.y + (S1.pc?.dy || 0));
-    return { postcard: { cx: pc.x, cy: pc.y }, frames: frameEls.map(r), scratch: r(scratchCanvas), venue: r(venueHit), replay: r(replayBtn) };
+    return { postcard: { cx: pc.x, cy: pc.y }, frames: frameEls.map(r), scratch: r(scratchCanvas), venue: r(locBtn), venueText: (() => { const p = toVP(S4.fit, (V[0] + V[2]) / 2, (V[1] + V[3]) / 2); return { cx: p.x, cy: p.y }; })(), replay: r(replayBtn) };
   },
 };
